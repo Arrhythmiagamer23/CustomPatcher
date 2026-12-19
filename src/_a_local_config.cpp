@@ -1,41 +1,38 @@
-//geode
 #include <Geode/Geode.hpp>
+#include <Geode/modify/AppDelegate.hpp>
+#include <asp/fs.hpp>
+
 using namespace geode::prelude;
 
-inline std::error_code last_err_code;
 void CopyFromLocal() {
-    auto at_config_dir = Mod::get()->getConfigDir() / "settings.json"; //from_game_dir
-    auto at_save_dir = Mod::get()->getSaveDir() / "settings.json"; //from_game_dir
-    if (!std::filesystem::exists(at_config_dir, last_err_code)) return;
-    std::filesystem::copy(
-        at_config_dir, //from game dir
-        at_save_dir, //to game save dir
-        std::filesystem::copy_options::overwrite_existing,
-        last_err_code
-    );
-    //aaaa
+    auto at_config_dir = Mod::get()->getConfigDir() / "settings.json";
+    auto at_save_dir = Mod::get()->getSaveDir() / "settings.json";
+
+    if (!asp::fs::exists(at_config_dir)) return;
+
+    (void)asp::fs::copy(at_config_dir, at_save_dir);
+
     auto link = Mod::get()->getSaveDir() / "REAL CONFIG DIR LINK";
-    if (std::filesystem::exists(link, last_err_code)) std::filesystem::remove(link, last_err_code);
-    std::filesystem::create_directory_symlink(Mod::get()->getConfigDir(), link, last_err_code);
-};
+    if (asp::fs::exists(link)) {
+        (void)asp::fs::remove(link);
+    }
+    (void)asp::fs::createDirSymlink(Mod::get()->getConfigDir(), link);
+}
 
 void CopyFromData() {
-    auto at_config_dir = Mod::get()->getConfigDir() / "settings.json"; //from_game_dir
-    auto at_save_dir = Mod::get()->getSaveDir() / "settings.json"; //from_game_dir
-    if (!std::filesystem::exists(at_save_dir, last_err_code)) return;
-    std::filesystem::rename(
-        at_save_dir, //to game save dir
-        at_config_dir, //from game dir
-        last_err_code
-    );
-};
+    auto at_config_dir = Mod::get()->getConfigDir() / "settings.json";
+    auto at_save_dir = Mod::get()->getSaveDir() / "settings.json";
+
+    if (!asp::fs::exists(at_save_dir)) return;
+
+    (void)asp::fs::rename(at_save_dir, at_config_dir);
+}
 
 $on_mod(Loaded) {
     CopyFromLocal();
-    Mod::get()->loadData();
-};
+    (void)Mod::get()->loadData();
+}
 
-#include <Geode/modify/AppDelegate.hpp>
 class $modify(AppDelegate) {
     void trySaveGame(bool p0) {
         AppDelegate::trySaveGame(p0);
