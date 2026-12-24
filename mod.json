@@ -8,8 +8,8 @@
 		"ios": "2.2091"
 	},
 	"version": "v1.0.0",
-	"id": "roadhogstudios.custom_patcher",
-	"name": "Custom Patcher",
+	"id": "roadhogstudios.custompatcher",
+	"name": "Custom Patcher Repatched",
 	"developers": [ "zGuschin", "RoadHogStudios", "lil2kki" ],
 	"description": "Change count of Fonts, Grounds, BGs, MGs in Geometry Dash 2.209",
 	"links": {
